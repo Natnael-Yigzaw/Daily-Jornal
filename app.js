@@ -1,4 +1,5 @@
 const express = require("express");
+const helmet = require("helmet");
 const bodyParser = require("body-parser");
 const _ = require("lodash");
 
@@ -9,6 +10,18 @@ const contactContent =
 
 const posts = [];
 const app = express();
+
+// Security headers: prevent clickjacking / UI redressing
+app.use(
+  helmet({
+    frameguard: { action: "deny" },
+    contentSecurityPolicy: false,
+  })
+);
+app.use((req, res, next) => {
+  res.setHeader("Content-Security-Policy", "frame-ancestors 'none'");
+  next();
+});
 
 app.set("view engine", "ejs");
 
